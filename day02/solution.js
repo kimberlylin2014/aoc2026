@@ -6,38 +6,31 @@ const inputString = fs.readFileSync(file, "utf8").trim();
 /*
 PART 1 Planning:
 
-path: roygbvroygbv
+path: roygbvroygbv...
 
-distance:
-r: 1  
-o: 2     
+position of each color on the path:
+r: 1
+o: 2
 y: 3
 g: 4
 b: 5
-v: 6    
+v: 6
 
-1 + 3 + 6 + 1 + 5 = 16
-r obbvb
+The robot starts on r, so the program is treated as "r" + input.
 
-if next letter is greater than current letter, add the difference to the total
-if next letter is equal to current letter, add 6 to the total
-if next letter is less than current letter, subtract current letter with last letter + 1, and then add (next letter - first letter)
+rules for the distance from the current letter to the next letter:
+- if next is greater than current: next - current
+- if next is equal to current: 6 (a full lap to the next waypoint of the same color)
+- if next is less than current: (6 - current) + next (finish the lap, then count from the start)
 
-r -> o: 
-if 2 > 1, distance is 2-1=1
+example: obbvb
 
-o -> b:
-if 5 > 2, distance is 5-2=3
+r -> o: 2 > 1, distance is 2 - 1 = 1
+o -> b: 5 > 2, distance is 5 - 2 = 3
+b -> b: 5 == 5, distance is 6
+b -> v: 6 > 5, distance is 6 - 5 = 1
+v -> b: 5 < 6, distance is (6 - 6) + 5 = 5
 
-b -> b
-if 5 == 5, distance is 6
-
-b -> v:
-if 6 > 5, distance is 6-5=1
-
-v -> b:
-if 5 < 6, (last letter of (v: 6) - current letter (v: 6)) + (current letter (b: 5)) =
-(6-6) + 5 =  5
 total distance: 1 + 3 + 6 + 1 + 5 = 16
 */
 
@@ -74,78 +67,43 @@ console.log("Solution", solution1(inputString));
 /*
 PART 2 Planning:
 
-rearrange colors to get the maximum distance
+rearrange the colors to get the maximum distance
 
-
-distance:
-r: 1  
-o: 2     
-y: 3
-g: 4
-b: 5
-v: 6  
+approach: count how many of each letter we have, then keep picking whichever
+remaining letter is farthest from the current one, until every count is 0.
+Positions and distance rules are the same as part 1.
 
 example: rybryb
 
-tracker:
-{r: 2,
- y: 2,
- b: 2,
-}
+tracker: { r: 2, y: 2, b: 2 }
+start on r
 
-if next letter is greater than current letter, add the difference to the total
-if next letter is equal to current letter, add 6 to the total
-if next letter is less than current letter, subtract current letter with last letter + 1, and then add (next letter - first letter)
+pick 1 (current r): r -> r = 6, r -> y = 3 - 1 = 2, r -> b = 5 - 1 = 4
+pick r, distance 6
+tracker: { r: 1, y: 2, b: 2 }
 
-start: r -> r = max distance = 6
-count:
-{r: 1,
- y: 2,
- b: 2,
-}
+pick 2 (current r): same options as pick 1
+pick r, distance 6
+tracker: { r: 0, y: 2, b: 2 }
 
-r -> r  = max distance = 6
-count:
-{r: 0,
- y: 2,
- b: 2,
-}
+pick 3 (current r): r is used up, r -> y = 2, r -> b = 4
+pick b, distance 4
+tracker: { r: 0, y: 2, b: 1 }
 
+pick 4 (current b): b -> b = 6, b -> y = (6 - 5) + 3 = 4
+pick b, distance 6
+tracker: { r: 0, y: 2, b: 0 }
 
-check next lettery:  if 3 > 1, distance is 3-1=2
-check next letter b: if 5 > 1, distance is 5-1=4
-we want to pick b because it gives us the maximum distance
+pick 5 (current b): b is used up, b -> y = (6 - 5) + 3 = 4
+pick y, distance 4
+tracker: { r: 0, y: 1, b: 0 }
 
-r -> b = max distance = 4
-count:
-{r: 0,
- y: 2,
- b: 1,
-}
+pick 6 (current y): y -> y = 6
+pick y, distance 6
+tracker: { r: 0, y: 0, b: 0 }
 
-check next letter b: b -> b = 6
-check next letter y: b -> y
-if 3 < 4:  (6 - current letter (b: 5)) + (next letter (y: 5)) = 4
-we pick b because it gives us the maximum distance 
-b -> b = max distance = 6
-count:
-{r: 0,
- y: 2,
- b: 0,
-}
-
-check next letter y: b -> y
-if 3 < 5 : (6 - current letter (b: 5)) + (next letter (y: 3)) = 4
-distance : 4
-{r: 0,
- y: 1,
- b: 0,
-}
-
-last remaining letter: y
-y -> y = max distance = 6
-
-6 +6 + 4 +6 + 4 +6 = 32
+rearranged program: rrbbyy
+total distance: 6 + 6 + 4 + 6 + 4 + 6 = 32
 */
 
 function solution2(input) {
